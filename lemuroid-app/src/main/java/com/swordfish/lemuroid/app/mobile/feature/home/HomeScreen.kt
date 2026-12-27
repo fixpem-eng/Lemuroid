@@ -3,7 +3,11 @@ package com.swordfish.lemuroid.app.mobile.feature.home
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.util.Base64
+import android.view.ViewGroup
+import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
+import android.widget.Toast
 import android.webkit.WebSettings
 import android.webkit.WebView
 import androidx.compose.foundation.layout.Arrangement
@@ -138,6 +142,17 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize(),
             factory = { ctx ->
                 WebView(ctx).apply {
+                    layoutParams =
+                        ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                    webChromeClient =
+                        object : WebChromeClient() {
+                            override fun onConsoleMessage(message: ConsoleMessage): Boolean {
+                                if (message.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
+                                    Toast.makeText(ctx, message.message(), Toast.LENGTH_LONG).show()
+                                }
+                                return true
+                            }
+                        }
                     this.settings.javaScriptEnabled = true
                     this.settings.domStorageEnabled = true
                     this.settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
